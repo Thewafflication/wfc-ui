@@ -64,7 +64,28 @@ if(NOT settings STREQUAL "")
 endif()
 
 # Git, for the cases that use it, sees no repository around the scratch folder
-# (that would be WFC's own), nor the user's name and settings.
+# (that would be WFC's own), nor the user's name and settings, nor what the
+# commit hook that runs the tests has from Git.
+foreach(
+  name
+  GIT_DIR
+  GIT_COMMON_DIR
+  GIT_WORK_TREE
+  GIT_INDEX_FILE
+  GIT_PREFIX
+  GIT_OBJECT_DIRECTORY
+  GIT_AUTHOR_NAME
+  GIT_AUTHOR_EMAIL
+  GIT_AUTHOR_DATE
+  GIT_COMMITTER_NAME
+  GIT_COMMITTER_EMAIL
+  GIT_COMMITTER_DATE
+  GIT_EDITOR
+  GIT_CONFIG_PARAMETERS
+  GIT_CONFIG_COUNT
+)
+  unset(ENV{${name}})
+endforeach()
 file(
   WRITE "${SCRATCH}/gitconfig"
   "[user]\n\tname = Tester\n\temail = tester@example.com\n"
