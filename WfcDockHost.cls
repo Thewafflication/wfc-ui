@@ -11,6 +11,9 @@ Option Explicit
 ' user drags a header to another side, beside another panel, onto one to share
 ' its place as a tab, or out of the window to float; and drags the splitters
 ' between the panels. `WfcDockTree` knows the places.
+'
+' Documents are panels too: they share the form's centre as tabs, and the user
+' can put them side by side or let them float.
 
 ' The form lays itself out: `ArrangeBars`, then `ArrangePanels`.
 Public Event Arrange()
@@ -20,6 +23,10 @@ Public Event PanelSized(ByVal key As String)
 Public Event Placed()
 ' The right button was released over a panel's header.
 Public Event ContextMenu(ByVal key As String)
+' The user chose a panel by its header or tab.
+Public Event Activated(ByVal key As String)
+' The user wants to close a panel. Cancel = True leaves it to the form.
+Public Event Closing(ByVal key As String, Cancel As Boolean)
 
 Private Type ScreenPoint
     X As Long
@@ -114,6 +121,24 @@ Public Sub AddPanel(ByVal key As String, ByVal title As String, _
                     Optional ByVal floatWidth As Long = 3600, _
                     Optional ByVal floatHeight As Long = 4500)
     tree.AddPanel key, title, minWidth, minHeight
+    AddPane key, title, content, header, floatWidth, floatHeight
+End Sub
+
+' Adds a document, which `OpenDocument` shows. Give a document that closed
+' another title to use it again.
+Public Sub AddDocument(ByVal key As String, ByVal title As String, _
+                       ByVal content As PictureBox, ByVal header As PictureBox, _
+                       Optional ByVal minWidth As Long = 1500, _
+                       Optional ByVal minHeight As Long = 1200, _
+                       Optional ByVal floatWidth As Long = 9000, _
+                       Optional ByVal floatHeight As Long = 6000)
+    tree.AddDocument key, title, minWidth, minHeight
+    AddPane key, title, content, header, floatWidth, floatHeight
+End Sub
+
+Private Sub AddPane(ByVal key As String, ByVal title As String, _
+                    ByVal content As PictureBox, ByVal header As PictureBox, _
+                    ByVal floatWidth As Long, ByVal floatHeight As Long)
     ReDim Preserve panes(0 To paneCount)
     Set panes(paneCount) = New WfcDockPane
     panes(paneCount).Attach Me, owner, key, title, content, header, floatWidth, floatHeight
@@ -175,6 +200,27 @@ Public Sub SetOpen(ByVal key As String, ByVal value As Boolean)
     If tree.IsOpen(key) = value And (tree.IsShown(key) Or Not value) Then Exit Sub
     tree.SetOpen key, value
     Changed
+End Sub
+
+' Shows a document as the last tab of the centre.
+Public Sub OpenDocument(ByVal key As String)
+    tree.DockCentre key
+    Changed
+End Sub
+
+Public Property Get IsDocument(ByVal key As String) As Boolean
+    IsDocument = tree.IsDocument(key)
+End Property
+
+' The title in the header, on the tab and of the floating window.
+Public Sub SetTitle(ByVal key As String, ByVal title As String)
+    Dim i As Long
+    If tree.TitleOf(key) = title Then Exit Sub
+    tree.SetTitle key, title
+    For i = 0 To paneCount - 1
+        If panes(i).Key = key Or InStr(" " & tree.TabsOf(key) & " ", _
+                                       " " & panes(i).Key & " ") > 0 Then panes(i).Retitle
+    Next i
 End Sub
 
 ' A panel that makes no sense now is away until it does.
@@ -506,9 +552,18 @@ Public Sub PanelMenu(ByVal key As String)
 End Sub
 
 Public Sub BringForward(ByVal key As String)
-    If tree.IsShown(key) Then Exit Sub
-    tree.Activate key
-    Changed
+    If Not tree.IsShown(key) Then
+        tree.Activate key
+        Changed
+    End If
+    RaiseEvent Activated(key)
+End Sub
+
+' The user closes a panel by its header or its floating window.
+Public Sub CloseByUser(ByVal key As String)
+    Dim cancel As Boolean
+    RaiseEvent Closing(key, cancel)
+    If Not cancel Then SetOpen key, False
 End Sub
 
 ' A floating window has another place or size.
@@ -593,6 +648,7 @@ Public Sub EndDrag(ByVal accept As Boolean)
                    dropAtY * Screen.TwipsPerPixelY - 150, w, h
     End If
     Changed
+    RaiseEvent Activated(key)
 End Sub
 
 ' The place a panel or splitter would take, as a see-through sheet above everything.

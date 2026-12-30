@@ -1,0 +1,6 @@
+# LF in the repository, but Visual Basic files keep the CRLF that VB6 writes.
+* text=auto eol=lf
+*.bas -text
+*.cls -text
+*.frm -text
+*.vbp -text

@@ -6,9 +6,13 @@ Attribute VB_Name = "WfcDockTree"
 Option Explicit
 
 ' Where the panels of a window go: a tree of rows and columns whose leaves are
-' groups of panels that share a place as tabs, and one centre, the owner's own
-' area, which takes the room the others leave. It only counts: it knows no
-' windows, so it can be tested without any. Sizes are in twips.
+' groups of panels that share a place as tabs, and one centre, which takes the
+' room the others leave: the owner's own area, and the place of its documents.
+' It only counts: it knows no windows, so it can be tested without any. Sizes
+' are in twips.
+'
+' Documents are panels that share tabs only with each other. They start in the
+' centre, and the user can put them beside it. `State` leaves them out.
 '
 ' A panel that is closed, floating or unavailable keeps its place in the tree
 ' and takes no room.
@@ -38,6 +42,7 @@ Private Type PanelInfo
     Title As String
     MinWidth As Long
     MinHeight As Long
+    Document As Boolean
     Open As Boolean
     Available As Boolean
     Floating As Boolean
@@ -110,7 +115,7 @@ Private Function NewNode(ByVal kind As Long, ByVal size As Long) As Long
     nodes(i) = blank
     nodes(i).Kind = kind
     nodes(i).Size = size
-    If kind = GroupNode Then nodes(i).Panels = "+"
+    If kind >= GroupNode Then nodes(i).Panels = "+"
     NewNode = i
 End Function
 
@@ -230,6 +235,27 @@ Public Sub AddPanel(ByVal key As String, ByVal title As String, _
     panelCount = panelCount + 1
 End Sub
 
+' Adds a document, which is closed until `DockCentre` or `SetOpen`.
+Public Sub AddDocument(ByVal key As String, ByVal title As String, _
+                       Optional ByVal minWidth As Long = 1500, _
+                       Optional ByVal minHeight As Long = 1200)
+    AddPanel key, title, minWidth, minHeight
+    panels(panelCount - 1).Document = True
+    panels(panelCount - 1).Open = False
+    nodes(CentreId()).Panels = nodes(CentreId()).Panels & key & "+"
+End Sub
+
+Public Property Get IsDocument(ByVal key As String) As Boolean
+    If PanelIndex(key) >= 0 Then IsDocument = panels(PanelIndex(key)).Document
+End Property
+
+Private Function CentreId() As Long
+    Dim i As Long
+    For i = 1 To nodeCount
+        If nodes(i).Kind = CentreNode Then CentreId = i
+    Next i
+End Function
+
 Public Property Get Count() As Long
     Count = panelCount
 End Property
@@ -250,10 +276,14 @@ Public Function TitleOf(ByVal key As String) As String
     If PanelIndex(key) >= 0 Then TitleOf = panels(PanelIndex(key)).Title
 End Function
 
+Public Sub SetTitle(ByVal key As String, ByVal title As String)
+    If PanelIndex(key) >= 0 Then panels(PanelIndex(key)).Title = title
+End Sub
+
 Private Function GroupOf(ByVal key As String) As Long
     Dim i As Long
     For i = 1 To nodeCount
-        If nodes(i).Kind = GroupNode Then
+        If nodes(i).Kind >= GroupNode Then
             If InStr(nodes(i).Panels, "+" & key & "+") > 0 Then GroupOf = i: Exit Function
         End If
     Next i
@@ -294,8 +324,20 @@ Public Sub SetOpen(ByVal key As String, ByVal value As Boolean)
     Dim i As Long
     i = PanelIndex(key)
     If i < 0 Then Exit Sub
+    If Not value And IsShown(key) And Not panels(i).Floating Then ShowNeighbour key
     panels(i).Open = value
     If value And Not panels(i).Floating Then Activate key
+End Sub
+
+' A tab that closes leaves its place to the next one, or to the one before it.
+Private Sub ShowNeighbour(ByVal key As String)
+    Dim keys() As String, i As Long
+    keys = Split(TabsOf(key), " ")
+    For i = 0 To UBound(keys)
+        If keys(i) = key And UBound(keys) > 0 Then
+            nodes(GroupOf(key)).Active = keys(IIf(i < UBound(keys), i + 1, i - 1))
+        End If
+    Next i
 End Sub
 
 ' Brings the panel in front of its tabs, on a side that is not collapsed.
@@ -380,18 +422,23 @@ Public Sub SetCollapsed(ByVal side As String, ByVal value As Boolean)
     End If
 End Sub
 
-' Whether a side has panels that show when it is not collapsed.
+' Whether a side has panels that show when it is not collapsed. (Documents
+' always show.)
 Public Property Get HasSide(ByVal side As String) As Boolean
     Dim i As Long
     For i = 1 To nodeCount
         If nodes(i).Kind = GroupNode Then
-            If Len(FrontOf(i)) > 0 And SideOf(i) = side Then HasSide = True: Exit Property
+            If Len(FrontOf(i)) > 0 And Not IsDocument(FrontOf(i)) And SideOf(i) = side Then
+                HasSide = True
+                Exit Property
+            End If
         End If
     Next i
 End Property
 
 Private Function GroupShown(ByVal group As Long) As Boolean
-    If Len(FrontOf(group)) > 0 Then GroupShown = Not IsCollapsed(SideOf(group))
+    If Len(FrontOf(group)) = 0 Then Exit Function
+    GroupShown = IsDocument(FrontOf(group)) Or Not IsCollapsed(SideOf(group))
 End Function
 
 ' ---- Moving panels
@@ -400,6 +447,7 @@ Private Sub TakeOut(ByVal key As String)
     Dim group As Long
     group = GroupOf(key)
     If group = 0 Then Exit Sub
+    If IsShown(key) And Not IsFloating(key) Then ShowNeighbour key
     nodes(group).Panels = Replace(nodes(group).Panels, "+" & key & "+", "+")
     If nodes(group).Active = key Then nodes(group).Active = ""
 End Sub
@@ -465,21 +513,58 @@ Public Sub DockSide(ByVal key As String, ByVal side As String, _
     Settle key
 End Sub
 
+' Adds a document to the tabs of the centre, before the tab `ahead` if that is
+' given.
+Public Sub DockCentre(ByVal key As String, Optional ByVal ahead As String = "")
+    Dim centre As Long
+    If Not IsDocument(key) Then Exit Sub
+    centre = CentreId()
+    If ahead <> key And (Len(ahead) > 0 Or GroupOf(key) <> centre) Then
+        TakeOut key
+        If Len(ahead) > 0 And InStr(nodes(centre).Panels, "+" & ahead & "+") > 0 Then
+            nodes(centre).Panels = Replace(nodes(centre).Panels, "+" & ahead & "+", _
+                                           "+" & key & "+" & ahead & "+")
+        Else
+            nodes(centre).Panels = nodes(centre).Panels & key & "+"
+        End If
+    End If
+    Settle key
+End Sub
+
+' Documents beside a centre that has none left move into it.
+Private Sub FillCentre()
+    Dim centre As Long, i As Long, front As String, keys() As String, group As Long
+    centre = CentreId()
+    If Len(FrontOf(centre)) > 0 Then Exit Sub
+    For i = nodeCount To 1 Step -1
+        If nodes(i).Kind = GroupNode Then
+            If IsDocument(FrontOf(i)) Then group = i
+        End If
+    Next i
+    If group = 0 Then Exit Sub
+    front = FrontOf(group)
+    keys = PanelsIn(group)
+    For i = 0 To UBound(keys)
+        TakeOut keys(i)
+        nodes(centre).Panels = nodes(centre).Panels & keys(i) & "+"
+    Next i
+    nodes(centre).Active = front
+    Tidy root
+End Sub
+
 ' Docks a panel beside another one, or beside the centre (other = "").
 Public Sub DockBeside(ByVal key As String, ByVal other As String, _
                       ByVal where As String, Optional ByVal size As Long = 0)
-    Dim target As Long, i As Long
+    Dim target As Long
     If PanelIndex(key) < 0 Then Exit Sub
     If Len(other) = 0 Then
-        For i = 1 To nodeCount
-            If nodes(i).Kind = CentreNode Then target = i
-        Next i
+        target = CentreId()
         If size <= 0 Then size = IIf(where = "left" Or where = "right", 3000, 2400)
     Else
         target = GroupOf(other)
     End If
     If target = 0 Then Exit Sub
-    If nodes(target).Panels = "+" & key & "+" Then Settle key: Exit Sub
+    If nodes(target).Kind = GroupNode And nodes(target).Panels = "+" & key & "+" Then Settle key: Exit Sub
     TakeOut key
     PutBeside GroupFor(key), target, KindOfWhere(where), size
     Settle key
@@ -491,6 +576,7 @@ Public Sub DockWith(ByVal key As String, ByVal other As String, _
     Dim group As Long
     group = GroupOf(other)
     If PanelIndex(key) < 0 Or group = 0 Then Exit Sub
+    If IsDocument(key) <> IsDocument(other) Then Exit Sub
     If ahead = key Then Settle key: Exit Sub
     If GroupOf(key) <> group Or nodes(group).Panels <> "+" & key & "+" Then
         TakeOut key
@@ -592,6 +678,7 @@ Public Sub Arrange(ByVal x As Long, ByVal y As Long, ByVal w As Long, ByVal h As
     areaY = y
     areaW = w
     areaH = h
+    FillCentre
     splitterCount = 0
     ReDim splitters(0 To nodeCount)
     Call MarkShown(root)
@@ -685,10 +772,7 @@ Private Sub Lay(ByVal node As Long, ByVal x As Long, ByVal y As Long, _
 End Sub
 
 Public Sub CentreBounds(x As Long, y As Long, w As Long, h As Long)
-    Dim i As Long
-    For i = 1 To nodeCount
-        If nodes(i).Kind = CentreNode Then Bounds i, x, y, w, h
-    Next i
+    Bounds CentreId(), x, y, w, h
 End Sub
 
 Public Sub PanelBounds(ByVal key As String, x As Long, y As Long, w As Long, h As Long)
@@ -780,8 +864,9 @@ End Sub
 
 ' What a panel dropped at a point does, for `Drop`: "side left",
 ' "beside <panel> above", "beside . left" (the centre), "with <panel>
-' [<ahead>]", "stay" on its own place, or "" for nothing, which floats it. DropX to DropH are the place
-' to highlight. `header` is the height of a group's row of tabs.
+' [<ahead>]", "centre ." for a document where the centre has none, "stay" on its
+' own place, or "" for nothing, which floats it. DropX to DropH are the place to
+' highlight. `header` is the height of a group's row of tabs.
 Public Function DropAt(ByVal key As String, ByVal x As Long, ByVal y As Long, _
                        ByVal header As Long) As String
     Dim i As Long, group As Long, side As String, other As String, reach As Long
@@ -811,13 +896,32 @@ Public Function DropAt(ByVal key As String, ByVal x As Long, ByVal y As Long, _
     Next i
     If group = 0 Then Exit Function
     If nodes(group).Kind = CentreNode Then
-        side = PartAt(group, x, y, 0)
-        If Len(side) = 0 Then Exit Function
-        DropAt = "beside . " & side
-        MarkPart nodes(group).X, nodes(group).Y, nodes(group).W, nodes(group).H, side, 3
+        other = FrontOf(group)
+        If Not IsDocument(key) Then
+            side = PartAt(group, x, y, 0)
+            If Len(side) = 0 Then Exit Function
+            DropAt = "beside . " & side
+        ElseIf Len(other) = 0 Then
+            DropAt = "centre ."
+        ElseIf TabsOf(other) = key Then
+            DropAt = "stay"
+        Else
+            If y >= nodes(group).Y + header Then side = PartAt(group, x, y, header)
+            DropAt = IIf(Len(side) = 0, "with " & other, "beside . " & side)
+        End If
+        MarkPart nodes(group).X, nodes(group).Y, nodes(group).W, nodes(group).H, side, _
+                 IIf(IsDocument(key), 2, 3)
         Exit Function
     End If
     other = FrontOf(group)
+    ' Documents and other panels do not share tabs.
+    If IsDocument(key) <> IsDocument(other) Then
+        side = PartAt(group, x, y, 0)
+        If Len(side) = 0 Then Exit Function
+        DropAt = "beside " & other & " " & side
+        MarkPart nodes(group).X, nodes(group).Y, nodes(group).W, nodes(group).H, side, 2
+        Exit Function
+    End If
     If y >= nodes(group).Y + header Then side = PartAt(group, x, y, header)
     If Len(side) = 0 Then
         DropAt = "with " & other
@@ -874,10 +978,13 @@ Public Sub Drop(ByVal key As String, ByVal what As String)
     Case "side"
         size = IIf(words(1) = "left" Or words(1) = "right", areaW, areaH) \ 4
         DockSide key, words(1), OnPixel(size)
+    Case "centre"
+        DockCentre key
     Case "beside"
         If words(1) = "." Then
             CentreBounds x, y, w, h
-            size = IIf(words(2) = "left" Or words(2) = "right", w, h) \ 3
+            size = IIf(words(2) = "left" Or words(2) = "right", w, h) \ _
+                   IIf(IsDocument(key), 2, 3)
             DockBeside key, "", words(2), OnPixel(size)
         Else
             DockBeside key, words(1), words(2)
@@ -899,8 +1006,8 @@ End Sub
 Public Property Get State() As String
     Dim i As Long, opened As String, floats As String
     For i = 0 To panelCount - 1
-        If panels(i).Open Then opened = opened & "+" & panels(i).Key
-        If panels(i).Floating Then
+        If panels(i).Open And Not panels(i).Document Then opened = opened & "+" & panels(i).Key
+        If panels(i).Floating And Not panels(i).Document Then
             floats = floats & "+" & panels(i).Key & ":" & panels(i).X & ":" & _
                      panels(i).Y & ":" & panels(i).W & ":" & panels(i).H
         End If
@@ -926,11 +1033,29 @@ Private Function TextOf(ByVal node As Long) As String
         TextOf = IIf(nodes(node).Kind = RowNode, "r", "c") & nodes(node).Size & "("
         at = nodes(node).First
         Do While at <> 0
-            TextOf = TextOf & TextOf(at)
+            If Not HasDocuments(at) Then
+                If Right$(TextOf, 1) <> "(" Then TextOf = TextOf & " "
+                TextOf = TextOf & TextOf(at)
+            End If
             at = nodes(at).Following
-            If at <> 0 Then TextOf = TextOf & " "
         Loop
         TextOf = TextOf & ")"
+    End Select
+End Function
+
+' A group of documents, or a split of nothing else.
+Private Function HasDocuments(ByVal node As Long) As Boolean
+    Dim at As Long
+    Select Case nodes(node).Kind
+    Case CentreNode: Exit Function
+    Case GroupNode: HasDocuments = IsDocument(PanelsIn(node)(0))
+    Case Else
+        HasDocuments = True
+        at = nodes(node).First
+        Do While at <> 0
+            If Not HasDocuments(at) Then HasDocuments = False
+            at = nodes(at).Following
+        Loop
     End Select
 End Function
 
@@ -938,17 +1063,23 @@ End Function
 ' Panels it does not know, of a newer version of the program, keep the place
 ' they have now.
 Public Function Restore(ByVal text As String) As Boolean
-    Dim before As String, places() As String, i As Long
+    Dim before As String, places() As String, i As Long, front As String
     before = State
     ReDim places(0 To panelCount)
+    front = FrontOf(CentreId())
     For i = 0 To panelCount - 1
         places(i) = SideOfPanel(panels(i).Key)
     Next i
     Restore = TakeState(text)
-    If Not Restore Then
-        Call TakeState(before)
-        Exit Function
-    End If
+    If Not Restore Then Call TakeState(before)
+    ' Documents come back to the centre.
+    For i = 0 To panelCount - 1
+        If panels(i).Document Then
+            nodes(CentreId()).Panels = nodes(CentreId()).Panels & panels(i).Key & "+"
+        End If
+    Next i
+    nodes(CentreId()).Active = front
+    If Not Restore Then Exit Function
     For i = 0 To panelCount - 1
         If GroupOf(panels(i).Key) = 0 And Len(places(i)) > 0 Then
             DockSide panels(i).Key, places(i)
@@ -975,7 +1106,9 @@ Private Function TakeState(ByVal text As String) As Boolean
     Next i
     If centres <> 1 Then Exit Function
     For i = 0 To panelCount - 1
-        panels(i).Open = InStr("+" & parts(2) & "+", "+" & panels(i).Key & "+") > 0
+        If Not panels(i).Document Then
+            panels(i).Open = InStr("+" & parts(2) & "+", "+" & panels(i).Key & "+") > 0
+        End If
         panels(i).Floating = False
     Next i
     Tidy root
@@ -993,6 +1126,9 @@ Private Function TakeState(ByVal text As String) As Boolean
             If Not IsNumber(place(j)) Then Exit Function
         Next j
         j = PanelIndex(place(0))
+        If j >= 0 Then
+            If panels(j).Document Then j = -1
+        End If
         If j >= 0 And CLng(place(3)) > 0 And CLng(place(4)) > 0 Then
             panels(j).Floating = True
             panels(j).X = CLng(place(1))
@@ -1041,7 +1177,7 @@ Private Function ReadNode(ByVal text As String, at As Long, ByVal depth As Long)
         For i = 0 To UBound(keys)
             key = keys(i)
             If Left$(key, 1) = "*" Then key = Mid$(key, 2)
-            If PanelIndex(key) >= 0 Then
+            If PanelIndex(key) >= 0 And Not IsDocument(key) Then
                 If GroupOf(key) <> 0 Then Exit Function
                 nodes(node).Panels = nodes(node).Panels & key & "+"
                 If key <> keys(i) Then nodes(node).Active = key

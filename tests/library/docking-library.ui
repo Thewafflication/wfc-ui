@@ -1,6 +1,6 @@
 project layout.txt
 # The docking library in a project that is not the editor: its example
-# (tools/vb6proj/wfc-ui/example), with two toolbars. The moves with button 0
+# (example/DockExample.vbp), with two toolbars. The moves with button 0
 # are what Windows sends by itself when windows shift under an idle pointer.
 wait 200
 get frmDockExample.txtPage left

@@ -62,3 +62,33 @@ damaged [1/m/files//files:1:2:3]: False True
 damaged [2/m/files//]: False True
 damaged [rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr]: False True
 damaged [1/r0(r0(r0(r0(r0(r0(r0(r0(r0(r0(r0(r0(r0]: False True
+no document open: centre 2190,0,7230,7410; files 0,0,2100,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500
+drop a at 6000  3000 : [centre .] 2190,0,7230,7410
+a opened: centre 2190,0,7230,7410; files 0,0,2100,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500; a 2190,0,7230,7410
+drop a at 9000  3000 : [stay] 2190,0,7230,7410
+tabs: a b c; front c True
+the same state True
+tabs: a c; front c True
+tabs: a; front a True
+tabs: c a b
+c before a: centre 2190,0,7230,7410; files 0,0,2100,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500; c 2190,0,7230,7410
+drop c at 6000  3000 : [with c] 2190,0,7230,7410
+drop c at 9400  3000 : [beside . right] 5805,0,3615,7410
+drop files at 6000  3000 : []
+drop files at 9400  3000 : [beside . right] 7010,0,2410,7410
+c at the right of the centre: centre 2190,0,3525,7410; files 0,0,2100,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500; a 2190,0,3525,7410; c 5805,0,3615,7410
+the same panels 1/c0(r0(g2100(files) m g2400(properties) g3000(watch)) g1500(console))/files+properties+watch+console//
+drop a at 9000  3000 : [beside c right] 7613,0,1807,7410
+drop a at 1000  3000 : []
+drop files at 9000  100 : [beside c above] 5805,0,3615,3705
+drop c at 1000  3000 : []
+files stay at left
+right collapsed: centre 2190,0,9105,7410; files 0,0,2100,7410; console 0,7500,15000,1500; a 2190,0,9105,7410; c 11385,0,3615,7410
+only c left: centre 2190,0,7230,7410; files 0,0,2100,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500; c 2190,0,7230,7410
+c at []
+floats True; the same state False
+restored True; tabs: a c; open b False
+restored: centre 2190,0,7230,7410; files 0,0,2100,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500; a 2190,0,7230,7410
+damaged [1/r0(g2100(files) m/files//]: False True
+tabs: a c
+True; tabs: a c; open b False; floats a False

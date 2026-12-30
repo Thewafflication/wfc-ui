@@ -1,7 +1,7 @@
 Attribute VB_Name = "DockTreeChecks"
 Option Explicit
 
-' The layout tree of the docking library (tools/vb6proj/wfc-ui/WfcDockTree.cls)
+' The layout tree of the docking library (WfcDockTree.cls)
 ' without windows: where panels go and what the settings keep.
 Private tree As WfcDockTree
 
@@ -182,4 +182,69 @@ Public Sub Main()
     Damaged "2/m/files//"
     Damaged String$(3000, "r") & "/m/files//"
     Damaged "1/" & Replace(String$(500, "x"), "x", "r0(") & "/files//"
+    Documents
+End Sub
+
+' Documents: tabs of the centre, which the settings do not keep.
+Private Sub Documents()
+    Dim kept As String
+    Fresh
+    kept = tree.State
+    tree.AddDocument "a", "A.bas"
+    tree.AddDocument "b", "B.bas"
+    tree.AddDocument "c", "C.bas"
+    Again "no document open"
+    DropOn "a", 6000, 3000
+    tree.DockCentre "a"
+    Again "a opened"
+    DropOn "a", 9000, 3000
+    tree.DockCentre "b"
+    tree.DockCentre "c"
+    Print "tabs: "; tree.TabsOf("a"); "; front c "; tree.IsShown("c")
+    Print "the same state "; tree.State = kept
+    tree.Activate "b"
+    tree.SetOpen "b", False
+    Print "tabs: "; tree.TabsOf("a"); "; front c "; tree.IsShown("c")
+    tree.SetOpen "c", False
+    Print "tabs: "; tree.TabsOf("a"); "; front a "; tree.IsShown("a")
+    tree.DockCentre "b"
+    tree.DockCentre "c", "a"
+    Print "tabs: "; tree.TabsOf("a")
+    Again "c before a"
+
+    ' Side by side.
+    DropOn "c", 6000, 3000
+    DropOn "c", 9400, 3000
+    DropOn "files", 6000, 3000
+    DropOn "files", 9400, 3000
+    tree.Drop "c", "beside . right"
+    Again "c at the right of the centre"
+    Print "the same panels "; tree.State
+    DropOn "a", 9000, 3000
+    DropOn "a", 1000, 3000
+    DropOn "files", 9000, 100
+    DropOn "c", 1000, 3000
+    tree.DockWith "files", "a"
+    Print "files stay at "; tree.SideOfPanel("files")
+    tree.SetCollapsed "right", True
+    Again "right collapsed"
+    tree.SetCollapsed "right", False
+    tree.SetOpen "a", False
+    tree.SetOpen "b", False
+    Again "only c left"
+    Print "c at ["; tree.SideOfPanel("c"); "]"
+
+    ' A layout from the settings brings all documents back to the centre.
+    tree.DockCentre "a"
+    tree.DockBeside "a", "", "below"
+    tree.Float "c", 100, 200, 5000, 4000
+    Print "floats "; tree.IsFloating("c"); "; the same state "; tree.State = kept
+    Print "restored "; tree.Restore(kept); "; tabs: "; tree.TabsOf("a"); _
+          "; open b "; tree.IsOpen("b")
+    Again "restored"
+    Damaged "1/r0(g2100(files) m/files//"
+    Print "tabs: "; tree.TabsOf("a")
+    Print tree.Restore("1/r0(g2100(files+a) m)/files+b//a:1:2:3000:4000"); _
+          "; tabs: "; tree.TabsOf("a"); "; open b "; tree.IsOpen("b"); _
+          "; floats a "; tree.IsFloating("a")
 End Sub

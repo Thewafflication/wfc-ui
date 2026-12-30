@@ -102,6 +102,12 @@ Public Property Get Key() As String
     Key = name
 End Property
 
+Public Sub Retitle()
+    title = docks.TitleOf(name)
+    If Not palette Is Nothing Then palette.Caption = title
+    If panel.Visible Then DrawHeader
+End Sub
+
 Public Property Get Floats() As Boolean
     Floats = Not palette Is Nothing
 End Property
@@ -235,7 +241,7 @@ End Function
 
 ' The close box of the floating window.
 Public Sub CloseWindow()
-    docks.SetOpen name, False
+    docks.CloseByUser name
 End Sub
 
 ' Back into the form.
@@ -276,7 +282,7 @@ End Function
 Private Sub DrawHeader()
     Dim i As Long, x As Long, w As Long, h As Long, room As Long, wanted As Long
     Dim n As Long, area As ScreenRect, front As Boolean, unit As Long, dc As Long
-    Dim font As Long, previous As Long, widths() As Long
+    Dim font As Long, previous As Long, widths() As Long, tabbed As Boolean
     w = header.ScaleWidth
     h = header.ScaleHeight
     unit = Pixels(15)
@@ -285,6 +291,7 @@ Private Sub DrawHeader()
     ReDim ends(0 To n)
     closeAt = w - Pixels(270)
     header.Cls
+    tabbed = n > 1 Or docks.IsDocument(name)
     ReDim widths(0 To n)
     font = SendMessage(header.hwnd, &H31, 0, 0)
     If font = 0 Then font = GetStockObject(17)
@@ -300,7 +307,7 @@ Private Sub DrawHeader()
         w = widths(i)
         If wanted > room Then w = CLng(CDbl(w) * room / wanted)
         front = tabs(i) = name
-        If n > 1 Then
+        If tabbed Then
             If front Then
                 header.Line (x, unit)-(x + w - 1, h - 1), GetSysColor(5), BF
                 header.Line (x, unit)-(x + w - 1, 2 * unit), GetSysColor(13), BF
@@ -315,7 +322,7 @@ Private Sub DrawHeader()
         dc = header.hDC
         previous = SelectObject(dc, font)
         Call SetBkMode(dc, 1)
-        Call SetTextColor(dc, IIf(front And n > 1, GetSysColor(8), &H402010))
+        Call SetTextColor(dc, IIf(front And tabbed, GetSysColor(8), &H402010))
         Call DrawText(dc, docks.TitleOf(tabs(i)), -1, area, &H8824)
         Call SelectObject(dc, previous)
         x = x + w
@@ -343,6 +350,7 @@ Public Function TabAt(ByVal x As Long) As String
 End Function
 
 Private Sub header_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    If Button = 4 Then pressed = TabAt(CLng(X))
     If Button <> 1 Then Exit Sub
     pressed = TabAt(CLng(X))
     If Len(pressed) = 0 Then pressed = name
@@ -360,6 +368,7 @@ Private Sub header_MouseMove(Button As Integer, Shift As Integer, X As Single, Y
         header.ToolTipText = IIf(over, "Close", "")
         DrawHeader
     End If
+    If Button = 4 Then Exit Sub
     If (Button And 1) = 0 Then
         ' Windows also sends such moves by itself, when windows shift.
         If Len(pressed) > 0 And Not byMouse Then Exit Sub
@@ -399,9 +408,12 @@ Private Sub header_MouseUp(Button As Integer, Shift As Integer, X As Single, Y A
     If dragging Then StopDrag True: Exit Sub
     was = pressed
     pressed = ""
-    If was = "x" Then
+    If Button = 4 Then
+        ' The middle button closes a tab.
+        If Len(was) > 1 And TabAt(CLng(X)) = was Then docks.CloseByUser was
+    ElseIf was = "x" Then
         overClose = False
-        If TabAt(CLng(X)) = "x" Then docks.SetOpen name, False
+        If TabAt(CLng(X)) = "x" Then docks.CloseByUser name
     ElseIf Len(was) > 0 Then
         docks.BringForward was
     End If

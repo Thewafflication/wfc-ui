@@ -1,10 +1,13 @@
-# WFC UI source library
+# WFC UI
 
-These Visual Basic components are compiled by WFC as part of the consuming
-project. WFC Editor includes them in `wfceditor.vbp`.
+Visual Basic 6 classes and forms for the frame of a program: panels, tabbed
+documents and toolbars that dock, a console, and a terminal. You add the source
+files to your project, and [WFC](https://github.com/Thewafflication/wfc)
+compiles them with it. [WFC
+Editor](https://github.com/Thewafflication/wfc-editor) is built on them.
 
-- **WfcDockHost** docks the panels and toolbars of a form: splitters, tabs,
-  dragging with a drop mark, floating windows, collapsed sides, and the whole
+- **WfcDockHost** docks the panels, documents and toolbars of a form: splitters,
+  tabs, dragging with a drop mark, floating windows, collapsed sides, and the whole
   layout as one line of text. **WfcDockTree** computes the places,
   **WfcDockPane** is one panel, **WfcDockSplitter** the strip between two, and
   **WfcDockFloat** the window of a floating panel.
@@ -16,7 +19,6 @@ project. WFC Editor includes them in `wfceditor.vbp`.
   message, `Append` for a text chunk, or `Clear` to empty the output.
   It bounds the history to 30,000 characters and follows the tail when
   the caret is there.
-
 - **WfcTerminal** runs a shell in a Windows pseudo console and draws its
   screen in a PictureBox. `Start` needs a `wfc.exe`, whose `console-host`
   holds the console. Hand on the PictureBox's keys and mouse, call `Poll` from
@@ -86,6 +88,34 @@ End Sub
 - `Tag` of a header says, while it is dragged, where the panel would go; `Tag`
   of a splitter, its place in twips.
 
+## Documents
+
+A document is a panel that shares tabs only with other documents. Documents
+start as tabs in the centre, where the form's own controls would be. The user
+can drag a tab to put a document beside the others, or out of the window to
+float it. When the last one in the centre closes, those beside it move in.
+
+```vb
+' A PictureBox and its header, as for a panel; one pair for each open file.
+docks.AddDocument "document1", "Letter.txt", paneLetter, headLetter
+docks.OpenDocument "document1"
+
+Private Sub docks_Activated(ByVal key As String)
+    ' The user chose this document (or panel) by its header or tab.
+End Sub
+
+Private Sub docks_Closing(ByVal key As String, Cancel As Boolean)
+    ' The close box, or the middle button on a tab. Ask to save here;
+    ' Cancel = True keeps it open.
+End Sub
+```
+
+- `SetTitle` changes the text on the tab, for example to mark unsaved changes.
+- `SetOpen key, False` closes a document. Its controls stay, so give them the
+  next file and call `SetTitle` and `OpenDocument` again.
+- `State` leaves documents out. `Restore` and `Reset` keep the open ones and
+  bring them back to the centre.
+
 ## Toolbars
 
 Declare the toolbar `WithEvents`, call `Attach` with the form and an
@@ -99,3 +129,17 @@ Without a WfcDockHost, call `Poll` from a timer while `NeedsPoll` is true. On
 `Moved`, lay the form out again: keep `Thickness` free at `DockEdge` and call
 `Place` there. Keep `State` on `Placed` and give it to `Restore` at the next
 start. Call `Shutdown` before unloading the form.
+
+## Tests
+
+WFC's build runs the tests in `tests`: this repository is its submodule
+`tools/wfc-ui`. `tests/units` checks the places without windows, and
+`tests/library` drives the example with a UI script. From a WFC build folder:
+
+```powershell
+ctest -C Debug -R "TC-EDITOR-dock"
+```
+
+## License
+
+GPL-3.0, as WFC itself: see [LICENSE](LICENSE).
