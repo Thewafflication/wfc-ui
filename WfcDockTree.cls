@@ -870,7 +870,7 @@ End Sub
 Public Function DropAt(ByVal key As String, ByVal x As Long, ByVal y As Long, _
                        ByVal header As Long) As String
     Dim i As Long, group As Long, side As String, other As String, reach As Long
-    Dim keys() As String, half As Long
+    Dim keys() As String
     DropW = 0
     If x < areaX Or y < areaY Or x >= areaX + areaW Or y >= areaY + areaH Then Exit Function
     reach = 300
@@ -1064,11 +1064,16 @@ End Function
 ' they have now.
 Public Function Restore(ByVal text As String) As Boolean
     Dim before As String, places() As String, i As Long, front As String
+    Dim mates() As String, mate As Variant, shown As String
     before = State
     ReDim places(0 To panelCount)
+    ReDim mates(0 To panelCount)
     front = FrontOf(CentreId())
     For i = 0 To panelCount - 1
         places(i) = SideOfPanel(panels(i).Key)
+        If GroupOf(panels(i).Key) > 0 And Not panels(i).Document Then
+            mates(i) = Join(PanelsIn(GroupOf(panels(i).Key)), " ")
+        End If
     Next i
     Restore = TakeState(text)
     If Not Restore Then Call TakeState(before)
@@ -1082,7 +1087,16 @@ Public Function Restore(ByVal text As String) As Boolean
     If Not Restore Then Exit Function
     For i = 0 To panelCount - 1
         If GroupOf(panels(i).Key) = 0 And Len(places(i)) > 0 Then
-            DockSide panels(i).Key, places(i)
+            ' A panel that the text does not know (it is newer) goes behind its
+            ' tab mates, or to its side when they are gone.
+            For Each mate In Split(mates(i), " ")
+                If GroupOf(panels(i).Key) = 0 And GroupOf(mate) > 0 Then
+                    shown = nodes(GroupOf(mate)).Active
+                    DockWith panels(i).Key, mate
+                    nodes(GroupOf(mate)).Active = shown
+                End If
+            Next mate
+            If GroupOf(panels(i).Key) = 0 Then DockSide panels(i).Key, places(i)
             panels(i).Open = InStr("+" & Split(before, "/")(2) & "+", _
                                    "+" & panels(i).Key & "+") > 0
         End If

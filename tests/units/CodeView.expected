@@ -1,0 +1,17 @@
+K[Private]-[ ]K[Sub]-[ Go(]K[ByVal]-[ n ]K[As]-[ ]K[Long]-[) ]C[' starts]
+-[    a = ]S["it's ""so"""]-[ & ]N[12.5]-[ & ]N[&HFF&]-[ ]C[' x]
+C[Rem all of it]
+-[    b.Next = [If] + remark]
+-[    d = ]N[#1/2/2003#]
+-[    ]K[Print]-[ #number, ]N[1]-[: ]K[Close]-[ #]N[1]
+K[#If]-[ Win32 ]K[Then]
+drawnTrue
+again without a change 0 
+mouseTrue-1 
+written 'Sub A()True
+scrolledTrue
+selectedTrue
+standingTrue
+markedTrue
+clearedTrue
+nothingFalse

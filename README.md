@@ -15,6 +15,11 @@ Editor](https://github.com/Thewafflication/wfc-editor) is built on them.
   buttons that light up, a gripper, docking at the four edges of the window,
   and a chevron for the buttons that do not fit.
 - **WfcBarFloat** is the tool window of a floating WfcCommandBar.
+- **WfcCodeView** draws the Visual Basic source of a multiline TextBox in
+  colors. The TextBox stays the one that is typed in. `Attach` it, call
+  `TextChanged` when the text changes and `Refresh` from a timer. `AddMark` puts
+  a wavy line under some text, and `StandingLine` a yellow background behind a
+  line.
 - **WfcConsole** attaches to a multiline TextBox. Use `WriteLine` for a
   message, `Append` for a text chunk, or `Clear` to empty the output.
   It bounds the history to 30,000 characters and follows the tail when

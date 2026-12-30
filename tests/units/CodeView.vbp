@@ -1,0 +1,6 @@
+Type=Exe
+Form=CodeView.frm
+Module=CodeViewTest; CodeView.bas
+Class=WfcCodeView; ..\..\WfcCodeView.cls
+Startup="Sub Main"
+Name="CodeView"

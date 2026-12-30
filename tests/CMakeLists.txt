@@ -29,3 +29,20 @@ set_tests_properties(
   TC-EDITOR-docking-library
   PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 300
 )
+# The colors of source code: which text gets which, and that they draw only for
+# a change. They need a window.
+add_test(
+  NAME TC-EDITOR-code-view-unit
+  COMMAND
+    "${CMAKE_COMMAND}" "-DWFC=$<TARGET_FILE:wfc>"
+    "-DEDITOR=${ui_tests}/units/CodeView.vbp"
+    "-DCASE=${ui_tests}/units/CodeView.ui"
+    "-DEXPECTED=${ui_tests}/units/CodeView.expected"
+    "-DFIXTURES=${ui_tests}/library"
+    "-DSCRATCH=${CMAKE_BINARY_DIR}/editor work/code-view-unit" -P
+    "${ui_tests}/run_ui_case.cmake"
+)
+set_tests_properties(
+  TC-EDITOR-code-view-unit
+  PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 300
+)

@@ -323,7 +323,7 @@ Private Sub DrawHeader()
         previous = SelectObject(dc, font)
         Call SetBkMode(dc, 1)
         Call SetTextColor(dc, IIf(front And tabbed, GetSysColor(8), &H402010))
-        Call DrawText(dc, docks.TitleOf(tabs(i)), -1, area, &H8824)
+        Call DrawText(dc, docks.TitleOf(tabs(i)), -1, area, &H8824&)
         Call SelectObject(dc, previous)
         x = x + w
         ends(i) = x

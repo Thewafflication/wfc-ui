@@ -42,7 +42,8 @@ foreach(line IN LISTS lines)
   elseif(line MATCHES "^helper (.+)$")
     set(helper COMMAND "${WFC}" "${work}/${CMAKE_MATCH_1}")
   elseif(line MATCHES "^setting (.+)$")
-    string(APPEND settings "${CMAKE_MATCH_1}\n")
+    string(REPLACE [[@WORK@]] "${native_work}" setting "${CMAKE_MATCH_1}")
+    string(APPEND settings "${setting}\n")
   elseif(line STREQUAL "restart")
     set(earlier "${SCRATCH}/earlier.ui")
     file(WRITE "${earlier}" "${script}")
@@ -62,6 +63,14 @@ if(NOT settings STREQUAL "")
   file(WRITE "${SCRATCH}/settings.ini" "${settings}")
 endif()
 
+# Git, for the cases that use it, sees no repository around the scratch folder
+# (that would be WFC's own), nor the user's name and settings.
+file(
+  WRITE "${SCRATCH}/gitconfig"
+  "[user]\n\tname = Tester\n\temail = tester@example.com\n"
+  "[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n"
+)
+
 # The editor keeps its settings (panes, toolbar, line numbers) in this file
 # instead of the user's; `contains ../settings.ini <text>` looks into it.
 set(
@@ -70,6 +79,9 @@ set(
   -E
   env
   "WFC_EDITOR_SETTINGS=${SCRATCH}/settings.ini"
+  "GIT_CONFIG_GLOBAL=${SCRATCH}/gitconfig"
+  "GIT_CONFIG_NOSYSTEM=1"
+  "GIT_CEILING_DIRECTORIES=${SCRATCH}"
   "${WFC}"
   "${EDITOR}"
   --gui
