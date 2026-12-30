@@ -27,8 +27,5 @@ add_test(
 )
 set_tests_properties(
   TC-EDITOR-docking-library
-  PROPERTIES
-    LABELS "integration;editor;gui"
-    RESOURCE_LOCK desktop
-    TIMEOUT 300
+  PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 300
 )
