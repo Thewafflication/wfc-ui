@@ -80,6 +80,17 @@ Public Sub Main()
     Show "files at its least"
     tree.MoveSplitter i, 20000
     Show "centre at its least"
+    ' Two panels on one side: the next one gives way, then the centre behind it.
+    Fresh
+    tree.DockBeside "watch", "files", "right"
+    Again "watch beside files"
+    tree.PanelBounds "files", x, y, w, h
+    i = tree.SplitterAt(x + w + 30, 100)
+    tree.KeepSizes
+    tree.MoveSplitter i, 3000
+    Show "files push watch"
+    tree.RestoreSizes
+    Show "sizes from before"
     Fresh
     tree.CentreBounds x, y, w, h
     i = tree.SplitterAt(100, y + h + 30)

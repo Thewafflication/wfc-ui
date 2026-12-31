@@ -1,0 +1,5 @@
+Type=Exe
+Form=PropertyGrid.frm
+Class=WfcPropertyGrid; ..\..\WfcPropertyGrid.cls
+Startup="GridForm"
+Name="PropertyGridTest"

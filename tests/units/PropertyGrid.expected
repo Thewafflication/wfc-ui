@@ -1,0 +1,31 @@
+GridForm.Surface.Tag = (Name)=Text1 [text]
+GridForm.Surface.ToolTipText = Caption: Hello
+GridForm.Last.Caption = (Name)=Text1 [text]; *BackColor=&H00FF0000& [textmore]; *Caption=Hello [text]; Font=Tahoma [more]; Kind=TextBox [readonly]; Style=0 - Flat [list]; Extra1=1 [text]; Extra2=4 [text]; Extra3=9 [text]; Extra4=16 [text]; Extra5=25 [text]; Extra6=36 [text]; Extra7=49 [text]; Extra8=64 [text]; Extra9=81 [text]; Extra10=100 [text]; Extra11=121 [text]; Extra12=144 [text]
+GridForm.Last.Caption = name -> Other (-1)
+GridForm.Box.Text = Text1
+GridForm.Last.Caption = selected caption
+GridForm.Surface.Tag = *Caption=Hello [text]
+GridForm.Last.Caption = caption -> Bye (-1)
+GridForm.Surface.Tag = *Caption=Bye [text]
+GridForm.Last.Caption = selected style
+GridForm.Choice.Visible = True
+GridForm.Box.Visible = False
+GridForm.Choice.ListIndex = 0
+GridForm.Last.Caption = style -> 1 - Raised (1)
+GridForm.Surface.Tag = *Style=1 - Raised [list]
+GridForm.Surface.Tag = *Style=2 - Sunken [list]
+GridForm.Surface.Tag = Font=Tahoma [more]
+GridForm.More.Visible = True
+GridForm.Last.Caption = dialog for font
+GridForm.Surface.Tag = *BackColor=&H00FF0000& [textmore]
+GridForm.Box.Visible = True
+GridForm.More.Visible = True
+GridForm.Surface.Tag = Kind=TextBox [readonly]
+GridForm.Box.Visible = False
+GridForm.Bar.Visible = True
+GridForm.Bar.Max = 10
+GridForm.Surface.Tag = Extra12=144 [text]
+GridForm.Bar.Value = 10
+GridForm.Last.Caption = 6 rows, selected name
+GridForm.Bar.Visible = False
+GridForm.Surface.Width = 3255

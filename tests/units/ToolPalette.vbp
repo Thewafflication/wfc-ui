@@ -1,0 +1,6 @@
+Type=Exe
+Form=ToolPalette.frm
+Class=WfcToolPalette; ..\..\WfcToolPalette.cls
+Module=PaletteIcons; ToolPalette.bas
+Startup="PaletteForm"
+Name="ToolPaletteTest"

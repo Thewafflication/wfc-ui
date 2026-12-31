@@ -6,6 +6,9 @@ inside files-1
 files wider: centre 2790,0,6630,7410; files 0,0,2700,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500
 files at its least: centre 1590,0,7830,7410; files 0,0,1500,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500
 centre at its least: centre 7020,0,2400,7410; files 0,0,6930,7410; properties 9510,0,2400,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500
+watch beside files: centre 3180,0,9330,7410; files 0,0,1500,7410; properties 12600,0,2400,7410; watch 1590,0,1500,7410; console 0,7500,15000,1500
+files push watch: centre 6180,0,6330,7410; files 0,0,4500,7410; properties 12600,0,2400,7410; watch 4590,0,1500,7410; console 0,7500,15000,1500
+sizes from before: centre 3180,0,9330,7410; files 0,0,1500,7410; properties 12600,0,2400,7410; watch 1590,0,1500,7410; console 0,7500,15000,1500
 above the console 3 False
 console higher: centre 2190,0,7230,5910; files 0,0,2100,5910; properties 9510,0,2400,5910; watch 12000,0,3000,5910; console 0,6000,15000,3000
 properties on files: centre 2190,0,9720,7410; properties 0,0,2100,7410; watch 12000,0,3000,7410; console 0,7500,15000,1500

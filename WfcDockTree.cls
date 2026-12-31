@@ -80,6 +80,8 @@ Private panels() As PanelInfo
 Private panelCount As Long
 Private splitters() As SplitterInfo
 Private splitterCount As Long
+Private keptSizes() As Long
+Private keptCount As Long
 Private collapsed As String     ' "+left+bottom+"
 Private areaX As Long
 Private areaY As Long
@@ -836,27 +838,63 @@ Public Sub WantHeight(ByVal key As String, ByVal height As Long)
     If nodes(node).Size < height Then nodes(node).Size = height
 End Sub
 
-' Moves a splitter by `delta` as far as both sides keep their least size, and
-' lays the area out again. The splitter keeps its index.
+' Moves a splitter by `delta` as far as the panels on both sides keep their least
+' size, and lays the area out again. What the panel next to it cannot give, the
+' ones behind that give, up to the centre. The splitter keeps its index.
 Public Sub MoveSplitter(ByVal index As Long, ByVal delta As Long)
-    Dim before As Long, after As Long, kind As Long, at As Long, low As Long, high As Long
+    Dim row() As Long, count As Long, at As Long, kind As Long, border As Long
+    Dim i As Long, last As Long, way As Long, wanted As Long, part As Long
     If index < 0 Or index >= splitterCount Then Exit Sub
-    before = splitters(index).Before
-    after = splitters(index).After
-    kind = nodes(nodes(before).Parent).Kind
-    low = MinOf(before, kind) - ExtentOf(before, kind)
-    high = ExtentOf(after, kind) - MinOf(after, kind)
-    If low > 0 Then low = 0
-    If high < 0 Then high = 0
-    If delta < low Then delta = low
-    If delta > high Then delta = high
-    at = nodes(nodes(before).Parent).First
+    If delta = 0 Then Exit Sub
+    at = nodes(splitters(index).Before).Parent
+    kind = nodes(at).Kind
+    ReDim row(0 To nodeCount)
+    at = nodes(at).First
     Do While at <> 0
-        If nodes(at).Shown Then nodes(at).Size = ExtentOf(at, kind)
+        If nodes(at).Shown Then
+            nodes(at).Size = ExtentOf(at, kind)
+            row(count) = at
+            If at = splitters(index).Before Then border = count
+            count = count + 1
+        End If
         at = nodes(at).Following
     Loop
-    nodes(before).Size = nodes(before).Size + delta
-    nodes(after).Size = nodes(after).Size - delta
+    ' The side that gives: from the one next to the splitter outwards.
+    way = IIf(delta > 0, 1, -1)
+    i = IIf(delta > 0, border + 1, border)
+    last = IIf(delta > 0, count - 1, 0)
+    wanted = Abs(delta)
+    Do While wanted > 0
+        part = nodes(row(i)).Size - MinOf(row(i), kind)
+        If part > wanted Then part = wanted
+        If part > 0 Then
+            nodes(row(i)).Size = nodes(row(i)).Size - part
+            wanted = wanted - part
+        End If
+        If i = last Or HoldsCentre(row(i)) Then Exit Do
+        i = i + way
+    Loop
+    at = IIf(delta > 0, splitters(index).Before, splitters(index).After)
+    nodes(at).Size = nodes(at).Size + Abs(delta) - wanted
+    Arrange areaX, areaY, areaW, areaH
+End Sub
+
+' The sizes before a drag, for a drag that goes back or is given up.
+Public Sub KeepSizes()
+    Dim i As Long
+    ReDim keptSizes(0 To nodeCount)
+    For i = 1 To nodeCount
+        keptSizes(i) = nodes(i).Size
+    Next i
+    keptCount = nodeCount
+End Sub
+
+Public Sub RestoreSizes()
+    Dim i As Long
+    If keptCount <> nodeCount Then Exit Sub
+    For i = 1 To nodeCount
+        nodes(i).Size = keptSizes(i)
+    Next i
     Arrange areaX, areaY, areaW, areaH
 End Sub
 

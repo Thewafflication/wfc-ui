@@ -1,0 +1,24 @@
+click Rows
+get PaletteForm.Last Caption
+get PaletteForm.Bar Visible
+screenshot PaletteForm start
+mousedown Surface 1 600 450
+get PaletteForm.Last Caption
+get PaletteForm.Surface Tag
+dblclick Surface
+get PaletteForm.Last Caption
+mousemove Surface 0 200 1230
+get PaletteForm.Surface ToolTipText
+mousemove Surface 0 600 1500
+get PaletteForm.Surface ToolTipText
+screenshot PaletteForm hot
+click Small
+get PaletteForm.Bar Visible
+click Wide
+get PaletteForm.Bar Visible
+screenshot PaletteForm wide
+mousedown Surface 1 60 60
+mouseup Surface 1 60 60
+screenshot PaletteForm closed
+mousedown Surface 1 60 400
+get PaletteForm.Last Caption

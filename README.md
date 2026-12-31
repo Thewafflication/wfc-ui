@@ -20,6 +20,13 @@ Editor](https://github.com/Thewafflication/wfc-editor) is built on them.
   `TextChanged` when the text changes and `Refresh` from a timer. `AddMark` puts
   a wavy line under some text, and `StandingLine` a yellow background behind a
   line.
+- **WfcPropertyGrid** is a list of properties in two columns, as in Visual
+  Basic's Properties window: text, lists of values, buttons for dialogs, color
+  samples, and bold rows.
+- **WfcToolPalette** shows icon buttons in groups that open and close, as a
+  toolbox does.
+- **WfcColorPicker** is a dialog for a color: a palette, the system colors, or
+  Windows' own dialog.
 - **WfcConsole** attaches to a multiline TextBox. Use `WriteLine` for a
   message, `Append` for a text chunk, or `Clear` to empty the output.
   It bounds the history to 30,000 characters and follows the tail when
@@ -116,6 +123,7 @@ End Sub
 ```
 
 - `SetTitle` changes the text on the tab, for example to mark unsaved changes.
+  `SetTip` gives the tab a tooltip, such as the file's full path.
 - `SetOpen key, False` closes a document. Its controls stay, so give them the
   next file and call `SetTitle` and `OpenDocument` again.
 - `State` leaves documents out. `Restore` and `Reset` keep the open ones and
@@ -135,10 +143,58 @@ Without a WfcDockHost, call `Poll` from a timer while `NeedsPoll` is true. On
 `Place` there. Keep `State` on `Placed` and give it to `Restore` at the next
 start. Call `Shutdown` before unloading the form.
 
+## Property grid
+
+Put an `AutoRedraw` PictureBox on the form with a borderless TextBox, a ComboBox
+of `Style` 2 and a CommandButton in it, and a VScrollBar beside it.
+
+```vb
+Private WithEvents grid As WfcPropertyGrid
+
+Private Sub Form_Load()
+    Set grid = New WfcPropertyGrid
+    grid.Attach picGrid, vsbGrid, txtGrid, cboGrid, cmdGrid
+    grid.AddRow "name", "Name", "Letter", "text"
+    grid.AddRow "side", "Side", "0 - Left", "list", True, "0 - Left" & vbLf & "1 - Right"
+    grid.AddRow "font", "Font", "Arial", "more"
+    grid.Finish
+    grid.Place 0, 0, 3000, 4000
+End Sub
+
+Private Sub grid_Changed(ByVal Key As String, ByVal Value As String, ByVal Index As Long)
+    ' Take the value, then fill the grid again: Clear, AddRow, Finish.
+End Sub
+
+Private Sub grid_MoreClick(ByVal Key As String)
+    ' Show the dialog of this row.
+End Sub
+```
+
+- The kinds of a row are `text`, `list`, `more` (a button), `textmore` (both)
+  and `readonly`. `Bold` marks a row, and `Swatch` shows a color.
+- `Clear` and `Finish` keep the selected row and the place of the list.
+- `ResetRow` comes for the Delete key. Call `Shutdown` before unloading the form.
+
+## Tool palette
+
+```vb
+Private WithEvents tools As WfcToolPalette
+
+    tools.Attach picTools, vsbTools
+    tools.AddGroup "Shapes"
+    tools.AddButton "circle", "Circle", "circle"
+    tools.AddCommand "+", "More shapes", "more"
+    tools.Place 0, 0, 1350, 4000
+```
+
+`Chosen` says which button is down (`AddCommand` makes one that does not stay
+down), and `DoubleClicked` which one was clicked twice. `Selected` sets it. The
+icons come from the project's `DrawCommandIcon`, as for toolbars.
+
 ## Tests
 
 WFC's build runs the tests in `tests`: this repository is its submodule
-`tools/wfc-ui`. `tests/units` checks the places without windows, and
+`tools/wfc-ui`. `tests/units` checks the classes one by one, and
 `tests/library` drives the example with a UI script. From a WFC build folder:
 
 ```powershell

@@ -1,0 +1,10 @@
+PaletteForm.Last.Caption = 8: [General],,g1,g2,g3,g4,g5,[Library],a,b,[More],more
+PaletteForm.Bar.Visible = False
+PaletteForm.Last.Caption = chosen 'g1', down 'g1'
+PaletteForm.Surface.Tag = g1
+PaletteForm.Last.Caption = double click 'g1'
+PaletteForm.Surface.ToolTipText = Library
+PaletteForm.Surface.ToolTipText = Another tool
+PaletteForm.Bar.Visible = True
+PaletteForm.Bar.Visible = False
+PaletteForm.Last.Caption = double click 'g1'

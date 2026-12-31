@@ -74,6 +74,7 @@ Private Const HeaderSize As Long = 300
 Private owner As Object
 Private WithEvents clock As Timer
 Private tree As WfcDockTree
+Private tips As Collection          ' what the pointer shows over the tabs, by key
 Private panes() As WfcDockPane
 Private paneCount As Long
 Private strips() As WfcDockSplitter
@@ -101,6 +102,7 @@ Private stripFrom As Long
 Private stripGrab As Long
 
 Private Sub Class_Initialize()
+    Set tips = New Collection
     Set tree = New WfcDockTree
 End Sub
 
@@ -222,6 +224,19 @@ Public Sub SetTitle(ByVal key As String, ByVal title As String)
                                        " " & panes(i).Key & " ") > 0 Then panes(i).Retitle
     Next i
 End Sub
+
+' What the pointer shows over the tab of a panel, as the path of its file.
+Public Sub SetTip(ByVal key As String, ByVal text As String)
+    On Error Resume Next
+    tips.Remove key
+    On Error GoTo 0
+    If Len(text) > 0 Then tips.Add text, key
+End Sub
+
+Public Function TipOf(ByVal key As String) As String
+    On Error Resume Next
+    TipOf = tips(key)
+End Function
 
 ' A panel that makes no sense now is away until it does.
 Public Sub SetAvailable(ByVal key As String, ByVal value As Boolean)
@@ -678,6 +693,7 @@ End Sub
 
 Public Sub BeginSplit(ByVal index As Long, ByVal x As Long, ByVal y As Long)
     stripDragged = index + 1
+    tree.KeepSizes
     stripFrom = StripPlace(index)
     stripGrab = IIf(tree.SplitsAcross(index), x * Screen.TwipsPerPixelX, _
                                               y * Screen.TwipsPerPixelY)
@@ -697,7 +713,8 @@ Public Sub SplitTo(ByVal x As Long, ByVal y As Long)
     index = stripDragged - 1
     at = IIf(tree.SplitsAcross(index), x * Screen.TwipsPerPixelX, _
                                        y * Screen.TwipsPerPixelY)
-    tree.MoveSplitter index, stripFrom + at - stripGrab - StripPlace(index)
+    tree.RestoreSizes
+    tree.MoveSplitter index, at - stripGrab
     ' Laying the form out takes too long to do for each step of the pointer: a
     ' line shows the place until the button is let go.
     Call ClientToScreen(owner.hwnd, corner)
@@ -715,7 +732,7 @@ Public Sub EndSplit(ByVal accept As Boolean)
     Dim index As Long
     If stripDragged = 0 Then Exit Sub
     index = stripDragged - 1
-    If Not accept Then tree.MoveSplitter index, stripFrom - StripPlace(index)
+    If Not accept Then tree.RestoreSizes
     stripDragged = 0
     HideMark
     If Not accept Or StripPlace(index) = stripFrom Then Exit Sub

@@ -360,14 +360,19 @@ Private Sub header_MouseDown(Button As Integer, Shift As Integer, X As Single, Y
 End Sub
 
 Private Sub header_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    Dim at As ScreenPoint, over As Boolean
+    Dim at As ScreenPoint, over As Boolean, tip As String
     over = X >= closeAt And Y >= 0 And X < header.ScaleWidth And Y < header.ScaleHeight And _
            Not dragging
     If over <> overClose Then
         overClose = over
-        header.ToolTipText = IIf(over, "Close", "")
         DrawHeader
     End If
+    If over Then
+        tip = "Close"
+    ElseIf Not dragging And Len(TabAt(CLng(X))) > 0 Then
+        tip = docks.TipOf(TabAt(CLng(X)))
+    End If
+    If header.ToolTipText <> tip Then header.ToolTipText = tip
     If Button = 4 Then Exit Sub
     If (Button And 1) = 0 Then
         ' Windows also sends such moves by itself, when windows shift.

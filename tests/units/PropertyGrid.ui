@@ -1,0 +1,52 @@
+get GridForm.Surface Tag
+mousemove Surface 0 300 660
+get GridForm.Surface ToolTipText
+click Rows
+get GridForm.Last Caption
+let Box Text
+type Box Other@ENTER@
+get GridForm.Last Caption
+get GridForm.Box Text
+mousedown Surface 1 300 660
+mouseup Surface 1 300 660
+get GridForm.Last Caption
+get GridForm.Surface Tag
+let Box Text
+type Box Bye@ENTER@
+get GridForm.Last Caption
+get GridForm.Surface Tag
+type Surface s
+get GridForm.Last Caption
+get GridForm.Choice Visible
+get GridForm.Box Visible
+get GridForm.Choice ListIndex
+screenshot GridForm list
+select Choice 1
+get GridForm.Last Caption
+get GridForm.Surface Tag
+dblclick Surface
+get GridForm.Surface Tag
+type Surface f
+get GridForm.Surface Tag
+get GridForm.More Visible
+click More
+get GridForm.Last Caption
+type Surface b
+get GridForm.Surface Tag
+get GridForm.Box Visible
+get GridForm.More Visible
+screenshot GridForm color
+type Surface k
+get GridForm.Surface Tag
+get GridForm.Box Visible
+get GridForm.Bar Visible
+get GridForm.Bar Max
+type Surface extra12
+get GridForm.Surface Tag
+get GridForm.Bar Value
+screenshot GridForm end
+click Few
+get GridForm.Last Caption
+get GridForm.Bar Visible
+get GridForm.Surface Width
+screenshot GridForm few

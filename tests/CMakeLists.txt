@@ -46,3 +46,24 @@ set_tests_properties(
   TC-EDITOR-code-view-unit
   PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 300
 )
+# The property grid and the tool palette, each in a window of its own.
+foreach(ui_unit IN ITEMS PropertyGrid ToolPalette)
+  add_test(
+    NAME TC-EDITOR-${ui_unit}-unit
+    COMMAND
+      "${CMAKE_COMMAND}" "-DWFC=$<TARGET_FILE:wfc>"
+      "-DEDITOR=${ui_tests}/units/${ui_unit}.vbp"
+      "-DCASE=${ui_tests}/units/${ui_unit}.ui"
+      "-DEXPECTED=${ui_tests}/units/${ui_unit}.expected"
+      "-DFIXTURES=${ui_tests}/library"
+      "-DSCRATCH=${CMAKE_BINARY_DIR}/editor work/${ui_unit}-unit" -P
+      "${ui_tests}/run_ui_case.cmake"
+  )
+  set_tests_properties(
+    TC-EDITOR-${ui_unit}-unit
+    PROPERTIES
+      LABELS "integration;editor;gui"
+      RESOURCE_LOCK desktop
+      TIMEOUT 300
+  )
+endforeach()
