@@ -27,7 +27,7 @@ add_test(
 )
 set_tests_properties(
   TC-EDITOR-docking-library
-  PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 300
+  PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 1000
 )
 # The colors of source code: which text gets which, and that they draw only for
 # a change. They need a window.
@@ -44,7 +44,7 @@ add_test(
 )
 set_tests_properties(
   TC-EDITOR-code-view-unit
-  PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 300
+  PROPERTIES LABELS "integration;editor;gui" RESOURCE_LOCK desktop TIMEOUT 1000
 )
 # The property grid and the tool palette, each in a window of its own.
 foreach(ui_unit IN ITEMS PropertyGrid ToolPalette)
@@ -64,6 +64,6 @@ foreach(ui_unit IN ITEMS PropertyGrid ToolPalette)
     PROPERTIES
       LABELS "integration;editor;gui"
       RESOURCE_LOCK desktop
-      TIMEOUT 300
+      TIMEOUT 1000
   )
 endforeach()

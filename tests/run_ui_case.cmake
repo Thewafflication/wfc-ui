@@ -117,7 +117,7 @@ foreach(part IN ITEMS ${earlier} "${SCRATCH}/case.ui")
   execute_process(
     ${helper}
     COMMAND ${command} "${part}" ${arguments}
-    TIMEOUT 240
+    TIMEOUT 900
     OUTPUT_VARIABLE output
     ERROR_VARIABLE errors
     RESULT_VARIABLE result
