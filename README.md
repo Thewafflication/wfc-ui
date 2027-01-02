@@ -36,6 +36,23 @@ Editor](https://github.com/Thewafflication/wfc-editor) is built on them.
   holds the console. Hand on the PictureBox's keys and mouse, call `Poll` from
   a timer, and call `Shutdown` to end the shell with all it started.
 
+## Install
+
+Each release is a signed [WPM](https://github.com/Thewafflication/wpm) repository:
+
+```powershell
+curl.exe -LO https://github.com/Thewafflication/wfc-ui/releases/latest/download/wfc-release.public
+wpm trust add wfc-release.public
+wpm repo add https://github.com/Thewafflication/wfc-ui/releases/latest/download
+wpm update
+wpm install wfc-ui
+```
+
+The files are in `lib\wfcui\<version>` of WFC then (`%WFC_HOME%`, else
+`%ProgramFiles%\WFC`), or in `%LOCALAPPDATA%\Programs\WFC` if you may not write
+there; WPM says which. Add them to your project. A newer version gets a folder
+beside it. Removing WFC removes these files too.
+
 ## Docking in another project
 
 [`example/DockExample.vbp`](example/DockExample.vbp) is a complete small
@@ -200,6 +217,10 @@ WFC's build runs the tests in `tests`: this repository is its submodule
 ```powershell
 ctest -C Debug -R "TC-EDITOR-dock"
 ```
+
+A release: raise `VERSION`, write `docs/releases/<version>.md`, and push a tag with
+the version. The workflow Release tests, signs, publishes, and installs from the
+public address. Started by hand it publishes nothing.
 
 ## License
 
